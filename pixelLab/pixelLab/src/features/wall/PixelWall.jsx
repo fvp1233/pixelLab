@@ -422,7 +422,7 @@ export default function PixelWall({
     scheduleDraw()
   }
 
-  function handleWheel(event) {
+  const handleWheel = useCallback((event) => {
     event.preventDefault()
     const bounds = event.currentTarget.getBoundingClientRect()
     const camera = cameraRef.current
@@ -433,7 +433,14 @@ export default function PixelWall({
     camera.x = point.x - worldX * camera.zoom
     camera.y = point.y - worldY * camera.zoom
     scheduleDraw()
-  }
+  }, [scheduleDraw])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return undefined
+    canvas.addEventListener('wheel', handleWheel, { passive: false })
+    return () => canvas.removeEventListener('wheel', handleWheel)
+  }, [handleWheel])
 
   function recenter() {
     const canvas = canvasRef.current
@@ -464,7 +471,6 @@ export default function PixelWall({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onPointerLeave={handlePointerLeave}
-        onWheel={handleWheel}
       />
       {!readOnly && (
         <button className="wall-recenter" type="button" onClick={recenter} aria-label="Recentrar muro">

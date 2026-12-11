@@ -65,7 +65,7 @@ begin
 
   for row_value in
     select value #>> '{}'
-    from jsonb_array_elements(p_stencil) as rows(value)
+    from jsonb_array_elements(p_stencil) as stencil_values(value)
   loop
     if row_value is null or length(row_value) <> 16 or row_value !~ '^[0-9a-f.]{16}$' then
       return false;
@@ -456,7 +456,7 @@ begin
         and schemaname = 'public'
         and tablename = 'pixels'
     ) then
-      alter publication supabase_realtime add table public.pixels;
+      execute 'alter publication supabase_realtime add table public.pixels';
     end if;
     if not exists (
       select 1 from pg_publication_tables
@@ -464,7 +464,7 @@ begin
         and schemaname = 'public'
         and tablename = 'rounds'
     ) then
-      alter publication supabase_realtime add table public.rounds;
+      execute 'alter publication supabase_realtime add table public.rounds';
     end if;
   end if;
 end;
